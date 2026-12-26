@@ -25,3 +25,6 @@
         bootstrap: true
         autoApply: false
         heartbeat: true
+        refusalRetry: true
+        refusalBufferChars: 420
+        refusalMaxAttempts: 3

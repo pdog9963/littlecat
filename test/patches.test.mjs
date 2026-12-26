@@ -84,6 +84,43 @@ test('asar reader opens a synthetic archive and reads its entries', () => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
+test('patchList exposes target rel and rels for integrity skip logic', () => {
+  const list = patches.patchList()
+  const withRel = list.filter((item) => Array.isArray(item.rel) && item.rel.length > 0)
+  const withRels = list.filter((item) => Array.isArray(item.rels) && item.rels.length > 0)
+  assert.ok(withRel.length > 0, 'expected single-target patches to expose rel')
+  assert.ok(withRels.length > 0, 'expected multi-target patches to expose rels')
+  for (const item of withRel) assert.ok(item.rel.every((part) => typeof part === 'string'))
+  for (const item of withRels) {
+    for (const group of item.rels) {
+      assert.ok(Array.isArray(group) && group.length > 0)
+      assert.ok(group.every((part) => typeof part === 'string'))
+    }
+  }
+})
+
+test('asar reader resolves unpacked true entries from the sibling unpacked directory', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'laomao-unpacked-'))
+  const target = path.join(dir, 'app.asar')
+  const payload = Buffer.from(JSON.stringify({ files: { 'native.dll': { size: 4, unpacked: true } } }), 'utf8')
+  const head = Buffer.alloc(16)
+  head.writeUInt32LE(4, 0)
+  head.writeUInt32LE(payload.length + 8, 4)
+  head.writeUInt32LE(payload.length + 4, 8)
+  head.writeUInt32LE(payload.length, 12)
+  fs.writeFileSync(target, Buffer.concat([head, payload]))
+  const unpackedDir = target + '.unpacked'
+  fs.mkdirSync(unpackedDir, { recursive: true })
+  const original = Buffer.from([0x4d, 0x5a, 0x90, 0x00])
+  fs.writeFileSync(path.join(unpackedDir, 'native.dll'), original)
+  const opened = asar.openAsar(target)
+  assert.ok(opened, 'archive should open')
+  const read = opened.readFile('native.dll')
+  opened.close()
+  fs.rmSync(dir, { recursive: true, force: true })
+  assert.deepEqual(read, original)
+})
+
 test('openAsar returns null for a missing or malformed file', () => {
   assert.equal(asar.openAsar(path.join(os.tmpdir(), 'definitely-missing-dsh-archive.asar')), null)
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'laomao-bad-'))
@@ -104,9 +141,9 @@ test('readAsarHeader rejects absurd header sizes', () => {
 })
 
 test('revertPatches is safe when nothing was applied', () => {
-  const result = patches.revertPatches()
+  const result = patches.revertPatches({ dryRun: true })
   assert.equal(typeof result.summary.reverted, 'number')
-  assert.equal(result.restartRequired, result.summary.reverted > 0)
+  assert.equal(result.restartRequired, false)
 })
 
 test('probe reports the detected host version', () => {

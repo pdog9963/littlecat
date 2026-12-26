@@ -97,7 +97,7 @@ test('host schema contract is mirrored from the real dsh implementation', () => 
 
 test('every tool spec passes JSON-schema validation', () => {
   const specs = collectToolSpecs()
-  assert.equal(specs.length, 5, 'expected five laomao tools')
+  assert.equal(specs.length, 10, 'expected ten laomao tools')
   for (const spec of specs) {
     assert.doesNotThrow(() => assertSupportedJsonSchema(spec.parameters), `${spec.name}.parameters`)
     assert.ok(spec.output && typeof spec.output === 'object', `${spec.name}.output`)

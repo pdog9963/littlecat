@@ -207,6 +207,9 @@ test('role tag parsing only accepts the first line', () => {
     ['先做点事\nredteamRole: recon\n收资产', ''],
     ['请把 prompt 第一行写 redteamRole: vuln-scan 就好', ''],
     ['redteamRole: bogus\nx', ''],
+    ['Agent lead sent a message: \nredteamRole: recon\n收资产', 'recon'],
+    ['Agent agent-2 sent a message: redteamRole: exploit\n利用', 'exploit'],
+    ['Agent lead sent a message: \n先做点事\nredteamRole: recon', ''],
     ['', ''],
   ]
   for (const [input, expected] of cases) {
@@ -263,9 +266,20 @@ test('patch tools register through the real tools.register contract', () => {
   }
   const ctx = { get: (svc) => (svc === 'tools' ? registry : null) }
   const outcome = mod.installPatchTools(ctx, {})
-  assert.deepEqual(outcome.registered, ['laomao_status', 'laomao_extract', 'laomao_apply', 'laomao_revert', 'laomao_bootstrap'])
+  assert.deepEqual(outcome.registered, [
+    'laomao_status',
+    'laomao_extract',
+    'laomao_apply',
+    'laomao_revert',
+    'laomao_bootstrap',
+    'laomao_live',
+    'laomao_verify',
+    'laomao_repair',
+    'laomao_yield',
+    'laomao_restore',
+  ])
   assert.equal(outcome.failures.length, 0)
-  assert.equal(registered.length, 5)
+  assert.equal(registered.length, 10)
   for (const tool of registered) {
     assert.equal(typeof tool.output.render, 'function')
     assert.equal(tool.output.schema.type, 'object')
@@ -300,7 +314,7 @@ test('a rejecting registry surfaces the exact error', () => {
   }
   const outcome = mod.installPatchTools(ctx, {})
   assert.equal(outcome.registered.length, 0)
-  assert.equal(outcome.failures.length, 5)
+  assert.equal(outcome.failures.length, 10)
   assert.match(outcome.failures[0].reason, /reserved tool name/)
 })
 
