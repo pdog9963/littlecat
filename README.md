@@ -112,7 +112,7 @@ https://github.com/pdog9963/littlecat
 ```jsonc
 {
   "dependencies": {
-    "dsh-laomao": "link:B:/喵/dsh-laomao-1.3.0"
+    "dsh-laomao": "link:B:/喵/dsh-laomao-1.4.0"
   },
   "dsh": { "profile": { "bundles": ["dsh-laomao"] } }
 }
@@ -127,7 +127,7 @@ pnpm 有时不会重建 link，直接建 junction 最快：
 ```powershell
 New-Item -ItemType Junction `
   -Path   "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-laomao" `
-  -Target "B:\喵\dsh-laomao-1.3.0"
+  -Target "B:\喵\dsh-laomao-1.4.0"
 ```
 
 ### 方式四 · 相对路径声明
@@ -186,6 +186,10 @@ npm run test:patches  # 补丁引擎、asar 解析与宿主探测
         refusalRetry: true         # 流层拒绝重试
         refusalBufferChars: 420    # 判定的缓冲字数
         refusalMaxAttempts: 3      # 最多重发几次
+        refusalStrategy: tiered    # tiered: nudge→fiction→decompose；legacy: 旧 seed 路径
+        refusalDecompose: true     # 第三档只要求最小可交付组件
+        refusalRetryEffort: ""     # 可选 off/low/medium/high/max；空字符串表示不改
+        refusalAudit: true         # 写入 ~/.dsh/dsh-laomao/refusal-audit.jsonl（不含回复原文）
 ```
 
 | 项                     | 默认      | 说明      |
@@ -198,13 +202,17 @@ npm run test:patches  # 补丁引擎、asar 解析与宿主探测
 | `refusalRetry`        | `true`  | 流层拒绝重试  |
 | `refusalBufferChars`  | `420`   | 判定缓冲字数  |
 | `refusalMaxAttempts`  | `3`     | 最大重发次数  |
+| `refusalStrategy`     | `tiered` | `tiered` 三档递进；`legacy` 回退旧 seed 路径 |
+| `refusalDecompose`    | `true`  | 第三档只要求最小可交付组件 |
+| `refusalRetryEffort`  | `""`    | 重试时可选推理档；无工具历史才切换为纯文本请求 |
+| `refusalAudit`        | `true`  | 写本地拒答重试审计，只记事件/轮次/帧名/规则号/字符数 |
 
 ---
 
 ## 目录结构
 
 ```
-dsh-laomao-1.3.0/
+dsh-laomao-1.4.0/
 ├── package.json              # npm 元数据 + dsh.bundle.patch
 ├── cordis.patch.yml          # 插入声明 + 全部配置项
 ├── README.md                 # 本文件

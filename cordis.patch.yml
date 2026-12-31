@@ -28,3 +28,7 @@
         refusalRetry: true
         refusalBufferChars: 420
         refusalMaxAttempts: 3
+        refusalStrategy: tiered
+        refusalDecompose: true
+        refusalRetryEffort: ""
+        refusalAudit: true
